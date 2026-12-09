@@ -204,9 +204,13 @@ function birthDateLimits() {
   };
 }
 
-function enrollmentDateField(existing) {
+function todayInBogota() {
   const { year, month, day } = bogotaDateParts();
-  const today = [year, month, day].join("-");
+  return [year, month, day].join("-");
+}
+
+function enrollmentDateField(existing) {
+  const today = todayInBogota();
   return {
     name: "fechaMatricula",
     label: "Fecha de matrícula",
@@ -222,6 +226,16 @@ export function keepsEnrollmentDate(existing, input) {
   return existing?.id != null && ["fechaMatricula", "aprendizId", "cursoId"].every((field) =>
     !Object.hasOwn(input, field) || String(input[field]).trim() === String(existing[field])
   );
+}
+
+export function gradeDateRules(enrollments, enrollmentId) {
+  const min = enrollments.find((item) => String(item.id) === String(enrollmentId))?.fechaMatricula;
+  return {
+    min,
+    hint: min
+      ? "Usa la fecha de matrícula (" + min.split("-").reverse().join("/") + ") o una fecha posterior."
+      : "Selecciona una matrícula para determinar la fecha mínima.",
+  };
 }
 
 function programField(programs, existing) {
@@ -254,6 +268,11 @@ export function getFieldDefinitions(resource, state, existing = {}) {
   if (!availableLearner) {
     learnerOptions.unshift({ value: "", label: "No hay aprendices disponibles", disabled: true });
   }
+
+  const enrollments = state.views.matriculas || [];
+  const gradeEnrollmentId = String(existing.matriculaId ?? enrollments[0]?.id ?? "");
+  const gradeDate = gradeDateRules(enrollments, gradeEnrollmentId);
+  const today = todayInBogota();
 
   const fields = {
     programas: [
@@ -327,12 +346,19 @@ export function getFieldDefinitions(resource, state, existing = {}) {
         name: "matriculaId",
         label: "Matrícula",
         type: "select",
-        value: String(existing.matriculaId ?? state.views.matriculas?.[0]?.id ?? "1"),
-        options: (state.views.matriculas || []).map((item) => ({ value: String(item.id), label: `#${item.id} — ${item.aprendizNombre} en ${item.cursoNombre}` })),
+        value: gradeEnrollmentId,
+        options: enrollments.map((item) => ({ value: String(item.id), label: `#${item.id} — ${item.aprendizNombre} en ${item.cursoNombre}` })),
       },
       { name: "nota", label: "Nota (0.0 - 5.0)", type: "text", inputMode: "decimal", pattern: "[0-4]([.,][0-9])?|5([.,]0)?", hint: "Entre 0 y 5, con hasta un decimal.", required: true, value: existing.nota ?? 3.5 },
       { name: "observacion", label: "Observación", type: "text", required: true, value: existing.observacion ?? "" },
-      { name: "fecha", label: "Fecha", type: "date", required: true, value: existing.fecha ?? "2026-11-25" },
+      {
+        name: "fecha",
+        label: "Fecha de calificación",
+        type: "date",
+        required: true,
+        ...gradeDate,
+        value: existing.fecha ?? (gradeDate.min > today ? gradeDate.min : today),
+      },
     ],
   };
 

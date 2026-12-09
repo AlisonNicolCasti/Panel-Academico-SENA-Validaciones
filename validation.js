@@ -11,7 +11,13 @@ export class RequestError extends Error {
 }
 
 export function validateRecord(resource, input, existing, db) {
-  const fields = getFieldDefinitions(resource, { raw: db, views: buildRelationalViews(db) }, existing);
+  let fieldRecord = existing;
+  if (resource === "calificaciones" && Object.hasOwn(input, "matriculaId")) {
+    const value = input.matriculaId;
+    const matriculaId = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+    fieldRecord = { ...existing, matriculaId };
+  }
+  const fields = getFieldDefinitions(resource, { raw: db, views: buildRelationalViews(db) }, fieldRecord);
   const errors = {};
   const record = {};
   for (const field of fields) {
@@ -41,6 +47,17 @@ export function validateRecord(resource, input, existing, db) {
     }
     if (error) errors[field.name] = error;
     if (text || field.required !== false) record[field.name] = text;
+  }
+  if (resource === "matriculas" && existing.id != null && !errors.fechaMatricula
+    && record.fechaMatricula !== existing.fechaMatricula) {
+    const firstGradeDate = (db.calificaciones || [])
+      .filter((grade) => String(grade.matriculaId) === String(existing.id))
+      .map((grade) => grade.fecha)
+      .sort()[0];
+    if (firstGradeDate && record.fechaMatricula > firstGradeDate) {
+      errors.fechaMatricula = "Esta matrícula tiene una calificación del "
+        + firstGradeDate.split("-").reverse().join("/") + ". La matrícula debe ser de esa fecha o anterior.";
+    }
   }
   if (Object.keys(errors).length) throw new RequestError(422, "Corrige los campos indicados.", errors);
 

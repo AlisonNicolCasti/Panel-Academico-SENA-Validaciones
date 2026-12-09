@@ -1,6 +1,6 @@
 import { createRecord, deleteRecord, fetchAllData, fetchSecurity, updateRecord } from "../infrastructure/academic-api.js";
 import { mountCaptcha } from "../infrastructure/captcha.js";
-import { buildRelationalViews, getRawRecordById, keepsEnrollmentDate, normalizePayload, RESOURCE_LABELS } from "../domain/academic.js";
+import { buildRelationalViews, getRawRecordById, gradeDateRules, keepsEnrollmentDate, normalizePayload, RESOURCE_LABELS } from "../domain/academic.js";
 import {
   closeModal,
   dom,
@@ -239,6 +239,15 @@ async function startAcademicPanel() {
     if (event.target.hasAttribute("aria-invalid")) {
       setFieldError(event.target, fieldMessage(event.target));
     }
+  });
+  dom.formFields.addEventListener("change", ({ target }) => {
+    if (state.currentResource !== "calificaciones" || target.name !== "matriculaId") return;
+    const control = dom.editorForm.elements.namedItem("fecha");
+    const { min, hint } = gradeDateRules(state.raw.matriculas || [], target.value);
+    if (min) control.min = min;
+    else control.removeAttribute("min");
+    document.getElementById("hint_fecha").textContent = hint;
+    setFieldError(control, fieldMessage(control));
   });
   dom.addBtn.addEventListener("click", () => showEditor("create"));
   dom.closeModalBtn.addEventListener("click", hideEditor);

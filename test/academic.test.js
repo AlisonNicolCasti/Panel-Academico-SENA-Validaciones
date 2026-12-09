@@ -57,3 +57,17 @@ test("la fecha de matrícula solo puede quedar en el pasado al conservar el regi
   assert.throws(() => validateRecord("matriculas", { fechaMatricula: "2000-01-02" }, existing, db), rejectsDate);
   assert.throws(() => validateRecord("matriculas", { aprendizId: db.aprendices[1].id }, existing, db), rejectsDate);
 });
+
+test("la calificación debe tener fecha igual o posterior a la de su matrícula", () => {
+  const db = demo();
+  const grade = db.calificaciones[0];
+  const enrollment = db.matriculas[0];
+  assert.equal(validateRecord("calificaciones", { fecha: enrollment.fechaMatricula }, grade, db).fecha, enrollment.fechaMatricula);
+  assert.throws(() => validateRecord("calificaciones", { ...grade, fecha: "2000-01-01" }, {}, db),
+    (error) => error.status === 422 && Boolean(error.fields.fecha));
+  db.matriculas.push({ ...enrollment, id: "2", fechaMatricula: "2990-01-01" });
+  assert.throws(() => validateRecord("calificaciones", { matriculaId: "2" }, grade, db),
+    (error) => error.status === 422 && Boolean(error.fields.fecha));
+  assert.throws(() => validateRecord("matriculas", { fechaMatricula: "2990-01-01" }, enrollment, db),
+    (error) => error.status === 422 && Boolean(error.fields.fechaMatricula));
+});

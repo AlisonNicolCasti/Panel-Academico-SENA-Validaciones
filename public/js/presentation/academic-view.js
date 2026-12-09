@@ -67,12 +67,12 @@ function enrollmentButton(row) {
 }
 
 function formatCell(resource, column, row, inTable = false) {
-  if (resource === "aprendices" && inTable && column === "id") {
+  if (inTable && column === "id" && ["aprendices", "matriculas", "calificaciones"].includes(resource)) {
     const id = escapeHtml(row.id);
-    return `<span class="learner-id" title="${id}">${id}</span>`;
+    return `<span class="table-record-id" title="${id}">${id}</span>`;
   }
   if (resource === "matriculas" && column === "aprendizNombre") {
-    return `${escapeHtml(row.aprendizNombre)} <small>(ID ${escapeHtml(row.aprendizId)})</small>`;
+    return `${escapeHtml(row.aprendizNombre)} <small class="learner-reference">(ID ${escapeHtml(row.aprendizId)})</small>`;
   }
   if (column === "archivosMatricula") {
     if (!row.archivosMatricula.length) return "—";

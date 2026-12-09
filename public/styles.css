@@ -459,7 +459,7 @@ table[data-resource="aprendices"] th[data-column="id"] {
   width: 1%;
 }
 
-.learner-id {
+.table-record-id {
   display: block;
   max-inline-size: 3.5rem;
   overflow: hidden;
@@ -473,6 +473,48 @@ table[data-resource="aprendices"] td:is([data-column="documento"], [data-column=
 
 table[data-resource="aprendices"] .action-buttons {
   flex-wrap: nowrap;
+}
+
+.learner-reference {
+  white-space: nowrap;
+}
+
+table:is([data-resource="matriculas"], [data-resource="calificaciones"]) th:is(
+  [data-column="id"],
+  [data-column="nota"],
+  [data-column="fechaMatricula"],
+  [data-column="fecha"],
+  [data-column="estado"],
+  [data-column="estadoNota"],
+  [data-column="acciones"]
+) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+table:is([data-resource="matriculas"], [data-resource="calificaciones"]) td:is(
+  [data-column="fechaMatricula"],
+  [data-column="fecha"]
+) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+table:is([data-resource="matriculas"], [data-resource="calificaciones"]) .action-buttons {
+  flex-wrap: nowrap;
+}
+
+table[data-resource="matriculas"] th[data-column="ciudadAprendiz"] {
+  width: 11%;
+}
+
+table[data-resource="calificaciones"] th[data-column="observacion"] {
+  width: 26%;
+}
+
+table[data-resource="calificaciones"] [data-column="nota"] {
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 
 .learner-status {

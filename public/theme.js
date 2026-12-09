@@ -44,11 +44,9 @@
     });
 
     const toggle = document.getElementById("themeToggle");
-    toggle.setAttribute("aria-pressed", String(dark));
     toggle.addEventListener("click", () => {
       dark = !dark;
       applyTheme();
-      toggle.setAttribute("aria-pressed", String(dark));
       showSettings(false);
       settingsButton.focus();
       try {

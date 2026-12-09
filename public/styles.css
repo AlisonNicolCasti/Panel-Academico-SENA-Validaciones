@@ -1164,8 +1164,8 @@ table[data-resource="calificaciones"] [data-column="nota"] {
   stroke-linejoin: round;
 }
 
-.theme-toggle[aria-pressed="false"] .theme-sun,
-.theme-toggle[aria-pressed="true"] .theme-moon {
+:root:not([data-theme="dark"]) .theme-toggle :is(.theme-sun, .theme-label-light),
+[data-theme="dark"] .theme-toggle :is(.theme-moon, .theme-label-dark) {
   display: none;
 }
 
@@ -1224,7 +1224,7 @@ table[data-resource="calificaciones"] [data-column="nota"] {
   color: var(--accent-ink);
 }
 
-[data-theme="dark"] .theme-toggle[aria-pressed="true"] {
+[data-theme="dark"] .theme-toggle {
   border-color: var(--border-hover);
   background: var(--accent-soft);
   color: var(--accent-hover);

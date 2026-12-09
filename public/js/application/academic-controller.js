@@ -165,16 +165,23 @@ function fieldMessage(control) {
   return control.validity.valid ? "" : "Revisa el valor de este campo.";
 }
 
+function editorFieldErrors() {
+  return Array.from(dom.formFields.querySelectorAll('[aria-invalid="true"]'), (control) => {
+    const label = control.labels[0]?.textContent || control.name;
+    const message = document.getElementById("error_" + control.name).textContent;
+    return label + ". " + message;
+  });
+}
+
 function showSaveErrors(error) {
-  let first;
   for (const [name, message] of Object.entries(error.fields || {})) {
     const control = dom.editorForm.elements.namedItem(name);
-    if (!control) continue;
-    setFieldError(control, message);
-    first ||= control;
+    if (control) setFieldError(control, message);
   }
-  first?.focus();
-  setDialogError(dom.editorError, error.fields?.captcha || (first ? "" : error.message));
+  const messages = editorFieldErrors();
+  if (error.fields?.captcha) messages.push(error.fields.captcha);
+  setDialogError(dom.editorError, messages.length ? messages : error.message);
+  dom.editorError.focus();
 }
 
 function setSaving(value) {
@@ -188,14 +195,13 @@ async function handleFormSubmit(event) {
   event.preventDefault();
   if (state.saving) return;
   setDialogError(dom.editorError);
-  let first;
   for (const control of dom.formFields.querySelectorAll("input, select")) {
-    const message = fieldMessage(control);
-    setFieldError(control, message);
-    if (message && !first) first = control;
+    setFieldError(control, fieldMessage(control));
   }
-  if (first) {
-    first.focus();
+  const errors = editorFieldErrors();
+  if (errors.length) {
+    setDialogError(dom.editorError, errors);
+    dom.editorError.focus();
     return;
   }
 
@@ -231,7 +237,10 @@ async function startAcademicPanel() {
   dom.recordList.addEventListener("click", handleRecordAction);
   dom.editorForm.addEventListener("submit", handleFormSubmit);
   dom.formFields.addEventListener("input", (event) => {
-    if (event.target.hasAttribute("aria-invalid")) setFieldError(event.target, fieldMessage(event.target));
+    if (event.target.hasAttribute("aria-invalid")) {
+      setFieldError(event.target, fieldMessage(event.target));
+      setDialogError(dom.editorError, editorFieldErrors());
+    }
   });
   dom.addBtn.addEventListener("click", () => showEditor("create"));
   dom.closeModalBtn.addEventListener("click", hideEditor);

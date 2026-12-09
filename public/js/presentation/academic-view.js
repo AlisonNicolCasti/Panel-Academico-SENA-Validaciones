@@ -121,8 +121,13 @@ function renderRecords(resource, rows, columns) {
 }
 
 export function setFeedback(message = "", type = "") {
-  dom.feedbackBox.textContent = message;
   dom.feedbackBox.className = type ? `feedback ${type}` : "feedback";
+  if (type === "err") {
+    setDialogError(dom.feedbackBox, message);
+  } else {
+    dom.feedbackBox.textContent = message;
+    dom.feedbackBox.hidden = !message;
+  }
 }
 
 export function renderTabs(state) {
@@ -203,9 +208,31 @@ export function setFieldError(control, message = "") {
   else control.removeAttribute("aria-invalid");
 }
 
-export function setDialogError(element, message = "") {
-  element.textContent = message;
-  element.hidden = !message;
+export function setDialogError(element, messages = []) {
+  const errors = (Array.isArray(messages) ? messages : [messages]).filter(Boolean);
+  element.hidden = errors.length === 0;
+  if (element.hidden) {
+    element.replaceChildren();
+    return;
+  }
+
+  const title = document.createElement("strong");
+  title.className = "error-box-title";
+  title.textContent = "Error";
+  if (errors.length === 1) {
+    const description = document.createElement("p");
+    description.textContent = errors[0];
+    element.replaceChildren(title, description);
+    return;
+  }
+
+  const list = document.createElement("ul");
+  for (const error of errors) {
+    const item = document.createElement("li");
+    item.textContent = error;
+    list.append(item);
+  }
+  element.replaceChildren(title, list);
 }
 
 export function closeModal(state) {

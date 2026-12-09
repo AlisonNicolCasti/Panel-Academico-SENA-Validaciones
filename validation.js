@@ -1,4 +1,4 @@
-import { buildRelationalViews, getFieldDefinitions } from "./public/js/domain/academic.js";
+import { buildRelationalViews, getFieldDefinitions, keepsEnrollmentDate } from "./public/js/domain/academic.js";
 
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -33,7 +33,11 @@ export function validateRecord(resource, input, existing, db) {
       error = field.hint;
     } else if (field.type === "date") {
       if (!validDate(text)) error = "Ingresa una fecha válida.";
-      else if ((field.min && text < field.min) || (field.max && text > field.max)) error = field.hint;
+      else if (field.min && text < field.min) {
+        if (field.name !== "fechaMatricula" || !keepsEnrollmentDate(existing, input)) error = field.hint;
+      } else if (field.max && text > field.max) {
+        error = field.hint;
+      }
     }
     if (error) errors[field.name] = error;
     if (text || field.required !== false) record[field.name] = text;

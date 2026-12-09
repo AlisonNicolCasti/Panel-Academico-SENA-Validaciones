@@ -180,8 +180,12 @@ const bogotaCalendar = new Intl.DateTimeFormat("en-CA", {
   day: "2-digit",
 });
 
-function birthDateLimits(today = new Date()) {
-  const parts = Object.fromEntries(bogotaCalendar.formatToParts(today).map(({ type, value }) => [type, value]));
+function bogotaDateParts(date = new Date()) {
+  return Object.fromEntries(bogotaCalendar.formatToParts(date).map(({ type, value }) => [type, value]));
+}
+
+function birthDateLimits() {
+  const parts = bogotaDateParts();
   const year = Number(parts.year);
   const month = Number(parts.month) - 1;
   const day = Number(parts.day);
@@ -198,6 +202,26 @@ function birthDateLimits(today = new Date()) {
     min: oldest.toISOString().slice(0, 10),
     max: yearsAgo(14).toISOString().slice(0, 10),
   };
+}
+
+function enrollmentDateField(existing) {
+  const { year, month, day } = bogotaDateParts();
+  const today = [year, month, day].join("-");
+  return {
+    name: "fechaMatricula",
+    label: "Fecha de matrícula",
+    type: "date",
+    required: true,
+    min: today,
+    hint: "Para registrar o cambiar la matrícula, selecciona hoy o una fecha posterior.",
+    value: existing.fechaMatricula ?? today,
+  };
+}
+
+export function keepsEnrollmentDate(existing, input) {
+  return existing?.id != null && ["fechaMatricula", "aprendizId", "cursoId"].every((field) =>
+    !Object.hasOwn(input, field) || String(input[field]).trim() === String(existing[field])
+  );
 }
 
 function programField(programs, existing) {
@@ -295,7 +319,7 @@ export function getFieldDefinitions(resource, state, existing = {}) {
         value: String(existing.cursoId ?? state.raw.cursos?.[0]?.id ?? "1"),
         options: (state.raw.cursos || []).map((item) => ({ value: String(item.id), label: `${item.nombre} (ID ${item.id})` })),
       },
-      { name: "fechaMatricula", label: "Fecha de matrícula", type: "date", required: true, value: existing.fechaMatricula ?? "2026-11-25" },
+      enrollmentDateField(existing),
       { name: "estado", label: "Estado", type: "select", value: existing.estado ?? "Matriculado", options: ["Matriculado", "Retirado"].map((value) => ({ value, label: value })) },
     ],
     calificaciones: [

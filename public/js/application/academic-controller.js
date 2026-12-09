@@ -1,6 +1,6 @@
 import { createRecord, deleteRecord, fetchAllData, fetchSecurity, updateRecord } from "../infrastructure/academic-api.js";
 import { mountCaptcha } from "../infrastructure/captcha.js";
-import { buildRelationalViews, normalizePayload, RESOURCE_LABELS } from "../domain/academic.js";
+import { buildRelationalViews, getRawRecordById, keepsEnrollmentDate, normalizePayload, RESOURCE_LABELS } from "../domain/academic.js";
 import {
   closeModal,
   dom,
@@ -153,6 +153,11 @@ function fieldMessage(control) {
   if (control.validity.badInput) return "Ingresa un valor válido.";
   if (control.validity.valueMissing) {
     return control.tagName === "SELECT" ? "Selecciona una opción de la lista." : "Completa este campo.";
+  }
+  if (control.name === "fechaMatricula" && control.validity.rangeUnderflow && state.modalMode === "edit") {
+    const record = getRawRecordById(state, "matriculas", state.editingId);
+    const input = Object.fromEntries(new FormData(dom.editorForm));
+    if (keepsEnrollmentDate(record, input)) return "";
   }
   if (control.validity.patternMismatch || control.validity.typeMismatch
     || control.validity.rangeUnderflow || control.validity.rangeOverflow) {

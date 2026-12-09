@@ -47,3 +47,13 @@ test("los programas deben existir al vincular aprendices o cursos", () => {
     }
   }
 });
+
+test("la fecha de matrícula solo puede quedar en el pasado al conservar el registro original", () => {
+  const db = demo();
+  const existing = { ...db.matriculas[0], fechaMatricula: "2000-01-01" };
+  assert.equal(validateRecord("matriculas", { estado: "Retirado" }, existing, db).fechaMatricula, existing.fechaMatricula);
+  const rejectsDate = (error) => error.status === 422 && Boolean(error.fields.fechaMatricula);
+  assert.throws(() => validateRecord("matriculas", existing, {}, db), rejectsDate);
+  assert.throws(() => validateRecord("matriculas", { fechaMatricula: "2000-01-02" }, existing, db), rejectsDate);
+  assert.throws(() => validateRecord("matriculas", { aprendizId: db.aprendices[1].id }, existing, db), rejectsDate);
+});

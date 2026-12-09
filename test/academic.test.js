@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { buildRelationalViews } from "../public/js/domain/academic.js";
+import { validateRecord } from "../validation.js";
+
+function demo() {
+  return JSON.parse(readFileSync(new URL("../message.example.json", import.meta.url), "utf8"));
+}
+
+test("una matrícula se relaciona con el ID del aprendiz", () => {
+  const db = demo();
+  db.aprendices[1].nombres = db.aprendices[0].nombres;
+  db.aprendices[1].apellidos = db.aprendices[0].apellidos;
+  db.matriculas[0].aprendizId = Number(db.aprendices[0].id);
+  assert.deepEqual(buildRelationalViews(db).aprendices.map((row) => row.yaMatriculado), [true, false]);
+});
+
+test("los nombres aceptan letras, espacios y números", () => {
+  const db = demo();
+  const current = db.aprendices[0];
+  assert.equal(validateRecord("aprendices", { nombres: "María 2" }, current, db).nombres, "María 2");
+  assert.throws(
+    () => validateRecord("aprendices", { nombres: "María #" }, current, db),
+    (error) => error.status === 422 && Boolean(error.fields.nombres),
+  );
+});
+
+test("las fechas fuera del rango de edad se rechazan", () => {
+  const db = demo();
+  for (const fechaNacimiento of ["1800-01-01", "2999-01-01"]) {
+    assert.throws(
+      () => validateRecord("aprendices", { fechaNacimiento }, db.aprendices[0], db),
+      (error) => error.status === 422 && Boolean(error.fields.fechaNacimiento),
+    );
+  }
+});

@@ -1,0 +1,83 @@
+{
+  "programas": [
+    {
+      "id": "1",
+      "nombre": "Análisis y Desarrollo de Software",
+      "codigo": "ADSO",
+      "nivel": "Tecnólogo",
+      "duracion": 24,
+      "estado": true
+    },
+    {
+      "id": "2",
+      "nombre": "Diseño Digital 3D",
+      "codigo": "DD3",
+      "nivel": "Técnico",
+      "duracion": 12,
+      "estado": true
+    }
+  ],
+  "aprendices": [
+    {
+      "id": "1",
+      "documento": "0000000001",
+      "nombres": "Daniela",
+      "apellidos": "Demo",
+      "correo": "daniela@example.com",
+      "telefono": "0000000001",
+      "fechaNacimiento": "2005-04-16",
+      "ciudad": "Neiva",
+      "estado": "Activo"
+    },
+    {
+      "id": "2",
+      "documento": "0000000002",
+      "nombres": "Mateo",
+      "apellidos": "Ejemplo",
+      "correo": "mateo@example.com",
+      "telefono": "0000000002",
+      "fechaNacimiento": "2004-10-11",
+      "ciudad": "Neiva",
+      "estado": "Activo"
+    }
+  ],
+  "instructores": [
+    {
+      "id": "1",
+      "documento": "0000000010",
+      "nombres": "Camila",
+      "apellidos": "Demostración",
+      "correo": "camila@example.com",
+      "especialidad": "Desarrollo de software",
+      "estado": true
+    }
+  ],
+  "cursos": [
+    {
+      "id": "1",
+      "nombre": "Fundamentos de programación",
+      "descripcion": "Introducción a la solución de problemas con JavaScript.",
+      "horas": 48,
+      "instructorId": "1",
+      "estado": "Disponible"
+    }
+  ],
+  "matriculas": [
+    {
+      "id": "1",
+      "aprendizId": "1",
+      "cursoId": "1",
+      "fechaMatricula": "2026-10-10",
+      "estado": "Matriculado"
+    }
+  ],
+  "calificaciones": [
+    {
+      "id": "1",
+      "matriculaId": "1",
+      "nota": 4.2,
+      "observacion": "Completó el ejercicio de demostración.",
+      "fecha": "2026-11-12"
+    }
+  ]
+}

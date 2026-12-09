@@ -1,0 +1,14 @@
+{
+  "name": "panel-academico-sena",
+  "version": "1.0.0",
+  "description": "Panel académico para gestionar programas, aprendices, cursos y matrículas.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  }
+}

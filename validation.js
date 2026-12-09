@@ -20,7 +20,9 @@ export function validateRecord(resource, input, existing, db) {
     const text = raw.normalize("NFC").trim();
     let error;
     if (!text) {
-      if (field.required || field.type === "select") error = "Completa este campo.";
+      if (field.required ?? (field.type === "select")) {
+        error = field.type === "select" ? "Selecciona una opción de la lista." : "Completa este campo.";
+      }
     } else if (/[\u0000-\u001F\u007F-\u009F]/u.test(raw)) {
       error = "Elimina los caracteres de control del texto.";
     } else if (field.type === "select" && !field.options.some((option) => String(option.value) === text)) {
@@ -34,7 +36,7 @@ export function validateRecord(resource, input, existing, db) {
       else if ((field.min && text < field.min) || (field.max && text > field.max)) error = field.hint;
     }
     if (error) errors[field.name] = error;
-    record[field.name] = text;
+    if (text || field.required !== false) record[field.name] = text;
   }
   if (Object.keys(errors).length) throw new RequestError(422, "Corrige los campos indicados.", errors);
 

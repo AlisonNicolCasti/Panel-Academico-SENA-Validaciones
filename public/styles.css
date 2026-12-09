@@ -997,7 +997,22 @@ table[data-resource="aprendices"] .action-buttons {
   margin-block: 0;
 }
 
-#deleteDialog::backdrop {
+#deleteDialog,
+#errorDialog {
+  margin: auto;
+}
+
+#errorDialog {
+  width: min(440px, calc(100% - 28px));
+  border-top-color: var(--danger-text);
+}
+
+#errorDialog .error-box {
+  margin-bottom: 0;
+}
+
+#deleteDialog::backdrop,
+#errorDialog::backdrop {
   background: rgba(18, 31, 43, .52);
 }
 
@@ -1191,6 +1206,7 @@ table[data-resource="aprendices"] .action-buttons {
 }
 
 [data-theme="dark"] .modal-backdrop,
-[data-theme="dark"] #deleteDialog::backdrop {
+[data-theme="dark"] #deleteDialog::backdrop,
+[data-theme="dark"] #errorDialog::backdrop {
   background: rgba(8, 6, 14, 0.76);
 }

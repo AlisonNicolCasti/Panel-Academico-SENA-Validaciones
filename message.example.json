@@ -27,7 +27,8 @@
       "telefono": "0000000001",
       "fechaNacimiento": "2005-04-16",
       "ciudad": "Neiva",
-      "estado": "Activo"
+      "estado": "Activo",
+      "programaId": "1"
     },
     {
       "id": "2",
@@ -38,7 +39,8 @@
       "telefono": "0000000002",
       "fechaNacimiento": "2004-10-11",
       "ciudad": "Neiva",
-      "estado": "Activo"
+      "estado": "Activo",
+      "programaId": "2"
     }
   ],
   "instructores": [
@@ -59,7 +61,8 @@
       "descripcion": "Introducción a la solución de problemas con JavaScript.",
       "horas": 48,
       "instructorId": "1",
-      "estado": "Disponible"
+      "estado": "Disponible",
+      "programaId": "1"
     }
   ],
   "matriculas": [

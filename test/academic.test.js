@@ -35,3 +35,15 @@ test("las fechas fuera del rango de edad se rechazan", () => {
     );
   }
 });
+
+test("los programas deben existir al vincular aprendices o cursos", () => {
+  const db = demo();
+  for (const resource of ["aprendices", "cursos"]) {
+    const current = db[resource][0];
+    assert.equal(validateRecord(resource, {}, current, db).programaId, "1");
+    for (const programaId of ["", "no-existe"]) {
+      assert.throws(() => validateRecord(resource, { programaId }, current, db),
+        (error) => error.status === 422 && Boolean(error.fields.programaId));
+    }
+  }
+});

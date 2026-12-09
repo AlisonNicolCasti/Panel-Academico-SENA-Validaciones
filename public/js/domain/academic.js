@@ -43,6 +43,7 @@ export const FIELD_LABELS = {
 };
 
 export const DELETE_DEPENDENCIES = {
+  programas: [["aprendices", "programaId"], ["cursos", "programaId"]],
   aprendices: [["matriculas", "aprendizId"]],
   instructores: [["cursos", "instructorId"]],
   cursos: [["matriculas", "cursoId"]],
@@ -199,6 +200,22 @@ function birthDateLimits(today = new Date()) {
   };
 }
 
+function programField(programs, existing) {
+  const value = String(existing.programaId ?? "");
+  const required = existing.id == null || Boolean(value);
+  return {
+    name: "programaId",
+    label: "Programa",
+    type: "select",
+    required,
+    value,
+    options: [
+      { value: "", label: required ? "Selecciona un programa" : "Sin programa asignado", disabled: required },
+      ...programs.map((program) => ({ value: String(program.id), label: program.nombre })),
+    ],
+  };
+}
+
 export function getFieldDefinitions(resource, state, existing = {}) {
   const learners = state.views.aprendices || [];
   const assignedLearner = existing.id == null ? null : String(existing.aprendizId);
@@ -238,6 +255,7 @@ export function getFieldDefinitions(resource, state, existing = {}) {
         value: existing.fechaNacimiento ?? "2003-01-01",
       },
       { name: "ciudad", label: "Ciudad", type: "text", required: true, value: existing.ciudad ?? "Neiva" },
+      programField(state.raw.programas || [], existing),
       { name: "estado", label: "Estado", type: "select", value: existing.estado ?? "Activo", options: ["Activo", "Inactivo"].map((value) => ({ value, label: value })) },
     ],
     instructores: [
@@ -252,6 +270,7 @@ export function getFieldDefinitions(resource, state, existing = {}) {
       { name: "nombre", label: "Nombre del curso", type: "text", ...ACADEMIC_NAME_RULES, required: true, value: existing.nombre ?? "" },
       { name: "descripcion", label: "Descripción", type: "text", required: true, value: existing.descripcion ?? "" },
       { name: "horas", label: "Horas", type: "text", inputMode: "numeric", pattern: "[0-9]{1,3}", hint: "Hasta 3 dígitos.", required: true, value: existing.horas ?? 40 },
+      programField(state.raw.programas || [], existing),
       {
         name: "instructorId",
         label: "Instructor",

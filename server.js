@@ -3,7 +3,7 @@ import { createReadStream, mkdirSync, readFileSync, renameSync, rmSync, statSync
 import { createServer } from "node:http";
 import { basename, extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { DELETE_DEPENDENCIES, RESOURCES } from "./public/js/domain/academic.js";
+import { DELETE_DEPENDENCIES, RESOURCES, RESOURCE_LABELS } from "./public/js/domain/academic.js";
 import { MAX_FILE_BYTES, RequestError, validateAttachment, validateRecord } from "./validation.js";
 
 const port = Number(process.env.PORT || 3000);
@@ -244,10 +244,16 @@ function storeRecord(resource, id, input, attachments = {}) {
 function deleteRecord(resource, id) {
   const current = db[resource].find((row) => String(row.id) === id);
   if (!current) throw new RequestError(404, "Ya no existe este registro.");
+  const dependencies = [];
   for (const [collection, field] of DELETE_DEPENDENCIES[resource] || []) {
-    if (db[collection].some((record) => String(record[field]) === id)) {
-      throw new RequestError(409, "El registro tiene relaciones en " + collection + ". No se puede eliminar.");
-    }
+    const count = db[collection].filter((record) => record[field] != null && String(record[field]) === id).length;
+    if (count) dependencies.push(RESOURCE_LABELS[collection] + " (" + count + ")");
+  }
+  if (dependencies.length) {
+    const action = resource === "programas"
+      ? "Asigna sus aprendices o cursos a otro programa antes de eliminarlo."
+      : "Revisa los registros relacionados antes de eliminarlo.";
+    throw new RequestError(409, "Hay registros vinculados en " + dependencies.join(" y ") + ". " + action);
   }
   saveDatabase(resource, db[resource].filter((row) => row !== current));
   if (resource === "matriculas") {

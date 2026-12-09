@@ -25,11 +25,11 @@ export const dom = {
   formFields: document.getElementById("formFields"),
   editorForm: document.getElementById("editorForm"),
   editorCaptcha: document.getElementById("editorCaptcha"),
-  editorError: document.getElementById("editorError"),
+  errorDialog: document.getElementById("errorDialog"),
+  errorMessage: document.getElementById("errorMessage"),
   deleteDialog: document.getElementById("deleteDialog"),
   deleteDescription: document.getElementById("deleteDescription"),
   deleteCaptcha: document.getElementById("deleteCaptcha"),
-  deleteError: document.getElementById("deleteError"),
   confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
   cancelDeleteBtn: document.getElementById("cancelDeleteBtn"),
   closeModalBtn: document.getElementById("closeModalBtn"),
@@ -181,7 +181,7 @@ export function openModal(state, mode, recordId = null, defaults = {}) {
       const options = field.options.map((option) => (
         `<option value="${escapeHtml(option.value)}"${String(option.value) === String(field.value) ? " selected" : ""}${option.disabled ? " disabled" : ""}>${escapeHtml(option.label)}</option>`
       )).join("");
-      return `<div class="field">${label}<select ${common} required>${options}</select>${hint}${error}</div>`;
+      return `<div class="field">${label}<select ${common}${field.required === false ? "" : " required"}>${options}</select>${hint}${error}</div>`;
     }
 
     const attributes = [
@@ -208,7 +208,7 @@ export function setFieldError(control, message = "") {
   else control.removeAttribute("aria-invalid");
 }
 
-export function setDialogError(element, messages = []) {
+function setDialogError(element, messages = []) {
   const errors = (Array.isArray(messages) ? messages : [messages]).filter(Boolean);
   element.hidden = errors.length === 0;
   if (element.hidden) {
@@ -233,6 +233,11 @@ export function setDialogError(element, messages = []) {
     list.append(item);
   }
   element.replaceChildren(title, list);
+}
+
+export function showError(messages) {
+  setDialogError(dom.errorMessage, messages);
+  if (!dom.errorMessage.hidden && !dom.errorDialog.open) dom.errorDialog.showModal();
 }
 
 export function closeModal(state) {

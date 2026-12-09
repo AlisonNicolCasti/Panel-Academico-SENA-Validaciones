@@ -14,7 +14,7 @@ Abre [http://localhost:3000](http://localhost:3000). Para detener el servidor, p
 
 La primera ejecución usa los registros ficticios de message.example.json. El primer cambio se guarda en message.json, que Git ignora. Puedes indicar una base existente con PANEL_DATA_FILE y una carpeta de adjuntos con PANEL_UPLOAD_DIR. Si tienes documentos históricos, respalda la base y los archivos juntos.
 
-En Aprendices, Daniela Demo tiene una matrícula y Mateo Ejemplo está disponible para matricular. El menú Configuración de la esquina superior derecha permite cambiar el tema.
+En Aprendices, Daniela Demo tiene una matrícula y Mateo Ejemplo está disponible para matricular. Los aprendices y los cursos nuevos requieren un programa. Si un programa tiene aprendices o cursos vinculados, el panel bloquea su eliminación. Los cursos relacionan a sus instructores con el programa. El menú Configuración de la esquina superior derecha permite cambiar el tema.
 
 ## Pruebas
 

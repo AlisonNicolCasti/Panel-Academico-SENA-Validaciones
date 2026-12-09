@@ -7,7 +7,7 @@ import {
   openModal,
   renderCurrentView,
   renderTabs,
-  setDialogError,
+  showError,
   setFeedback,
   setFieldError,
 } from "../presentation/academic-view.js";
@@ -54,11 +54,11 @@ function selectResource(resource) {
   refreshView();
 }
 
-function makeChallenge(slot, error, action) {
+function makeChallenge(slot, action) {
   if (!state.captchaSiteKey) return null;
   const container = document.createElement("div");
   slot.append(container);
-  const challenge = { container, error, action, loading: null, widget: null };
+  const challenge = { container, action, loading: null, widget: null };
   void prepareChallenge(challenge);
   return challenge;
 }
@@ -71,7 +71,7 @@ function prepareChallenge(challenge) {
       return widget;
     })
     .catch((error) => {
-      if (challenge.container.isConnected) setDialogError(challenge.error, error.message);
+      if (challenge.container.isConnected) showError(error.message);
       return null;
     })
     .finally(() => { challenge.loading = null; });
@@ -82,7 +82,7 @@ async function captchaToken(challenge) {
   if (!challenge) return undefined;
   const widget = await prepareChallenge(challenge);
   const token = widget?.response();
-  if (widget && !token) setDialogError(challenge.error, "Completa la verificación CAPTCHA e intenta de nuevo.");
+  if (widget && !token) showError("Completa la verificación CAPTCHA e intenta de nuevo.");
   return token || null;
 }
 
@@ -92,9 +92,8 @@ function removeChallenge(challenge) {
 }
 
 function showEditor(mode, id, defaults) {
-  setDialogError(dom.editorError);
   openModal(state, mode, id, defaults);
-  state.editorChallenge = makeChallenge(dom.editorCaptcha, dom.editorError, "guardar");
+  state.editorChallenge = makeChallenge(dom.editorCaptcha, "guardar");
 }
 
 function hideEditor() {
@@ -106,8 +105,7 @@ function hideEditor() {
 
 function showDelete(resource, id) {
   dom.deleteDescription.textContent = "¿Eliminar el registro " + id + " de " + RESOURCE_LABELS[resource] + "? Esta acción no se puede deshacer.";
-  setDialogError(dom.deleteError);
-  state.deleteTarget = { resource, id, challenge: makeChallenge(dom.deleteCaptcha, dom.deleteError, "eliminar") };
+  state.deleteTarget = { resource, id, challenge: makeChallenge(dom.deleteCaptcha, "eliminar") };
   dom.deleteDialog.showModal();
   dom.cancelDeleteBtn.focus();
 }
@@ -121,7 +119,6 @@ function setDeleting(value) {
 async function handleDelete() {
   if (state.deleting || !state.deleteTarget) return;
   const { resource, id, challenge } = state.deleteTarget;
-  setDialogError(dom.deleteError);
   setDeleting(true);
   try {
     const token = await captchaToken(challenge);
@@ -132,7 +129,7 @@ async function handleDelete() {
     setFeedback("Registro eliminado de " + RESOURCE_LABELS[resource] + ".", "ok");
   } catch (error) {
     challenge?.widget?.reset();
-    setDialogError(dom.deleteError, error.fields?.captcha || error.message);
+    showError(error.fields?.captcha || error.message);
   } finally {
     setDeleting(false);
   }
@@ -180,8 +177,7 @@ function showSaveErrors(error) {
   }
   const messages = editorFieldErrors();
   if (error.fields?.captcha) messages.push(error.fields.captcha);
-  setDialogError(dom.editorError, messages.length ? messages : error.message);
-  dom.editorError.focus();
+  showError(messages.length ? messages : error.message);
 }
 
 function setSaving(value) {
@@ -194,14 +190,12 @@ function setSaving(value) {
 async function handleFormSubmit(event) {
   event.preventDefault();
   if (state.saving) return;
-  setDialogError(dom.editorError);
   for (const control of dom.formFields.querySelectorAll("input, select")) {
     setFieldError(control, fieldMessage(control));
   }
   const errors = editorFieldErrors();
   if (errors.length) {
-    setDialogError(dom.editorError, errors);
-    dom.editorError.focus();
+    showError(errors);
     return;
   }
 
@@ -239,7 +233,6 @@ async function startAcademicPanel() {
   dom.formFields.addEventListener("input", (event) => {
     if (event.target.hasAttribute("aria-invalid")) {
       setFieldError(event.target, fieldMessage(event.target));
-      setDialogError(dom.editorError, editorFieldErrors());
     }
   });
   dom.addBtn.addEventListener("click", () => showEditor("create"));
@@ -265,7 +258,13 @@ async function startAcademicPanel() {
     state.search = event.target.value;
     renderCurrentView(state);
   });
+  dom.errorDialog.addEventListener("close", () => {
+    if (dom.editorModal.classList.contains("open")) {
+      dom.formFields.querySelector('[aria-invalid="true"]')?.focus();
+    }
+  });
   document.addEventListener("keydown", (event) => {
+    if (dom.errorDialog.open) return;
     if (event.key === "Escape" && dom.editorModal.classList.contains("open")) hideEditor();
     if (event.key === "Escape" && dom.topMenu.classList.contains("menu-open")) {
       dom.topMenu.classList.remove("menu-open");

@@ -80,7 +80,6 @@
         <button id="closeModalBtn" class="close-btn" type="button" aria-label="Cerrar ventanilla">✕</button>
       </div>
       <form id="editorForm" novalidate>
-        <div id="editorError" class="error-box" role="alert" tabindex="-1" hidden></div>
         <div id="formFields" class="form-grid"></div>
         <div id="editorCaptcha"></div>
         <div class="modal-footer">
@@ -95,11 +94,17 @@
     <h2 id="deleteTitle" class="modal-title">Eliminar registro</h2>
     <p id="deleteDescription"></p>
     <div id="deleteCaptcha"></div>
-    <div id="deleteError" class="error-box" role="alert" hidden></div>
     <div class="modal-footer">
       <button id="cancelDeleteBtn" type="button">Cancelar</button>
       <button id="confirmDeleteBtn" class="danger" type="button">Eliminar</button>
     </div>
+  </dialog>
+
+  <dialog id="errorDialog" class="modal-card" aria-label="Error">
+    <div id="errorMessage" class="error-box" role="alert"></div>
+    <form method="dialog" class="modal-footer">
+      <button class="primary" type="submit" autofocus>Entendido</button>
+    </form>
   </dialog>
 
   <script type="module" src="./app.js"></script>

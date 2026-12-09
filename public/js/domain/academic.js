@@ -230,12 +230,15 @@ export function keepsEnrollmentDate(existing, input) {
 
 export function gradeDateRules(enrollments, enrollmentId) {
   const min = enrollments.find((item) => String(item.id) === String(enrollmentId))?.fechaMatricula;
-  return {
-    min,
-    hint: min
-      ? "Usa la fecha de matrícula (" + min.split("-").reverse().join("/") + ") o una fecha posterior."
-      : "Selecciona una matrícula para determinar la fecha mínima.",
-  };
+  const max = todayInBogota();
+  let hint = "Selecciona una matrícula y usa una fecha hasta hoy.";
+  if (min) {
+    const enrollmentDate = min.split("-").reverse().join("/");
+    hint = min > max
+      ? "La matrícula está programada para el " + enrollmentDate + ". Podrás calificar a partir de ese día."
+      : "Usa una fecha entre la fecha de matrícula (" + enrollmentDate + ") y hoy, ambos inclusive.";
+  }
+  return { min, max, hint };
 }
 
 function programField(programs, existing) {
@@ -272,7 +275,6 @@ export function getFieldDefinitions(resource, state, existing = {}) {
   const enrollments = state.views.matriculas || [];
   const gradeEnrollmentId = String(existing.matriculaId ?? enrollments[0]?.id ?? "");
   const gradeDate = gradeDateRules(enrollments, gradeEnrollmentId);
-  const today = todayInBogota();
 
   const fields = {
     programas: [
@@ -357,7 +359,7 @@ export function getFieldDefinitions(resource, state, existing = {}) {
         type: "date",
         required: true,
         ...gradeDate,
-        value: existing.fecha ?? (gradeDate.min > today ? gradeDate.min : today),
+        value: existing.fecha ?? gradeDate.max,
       },
     ],
   };

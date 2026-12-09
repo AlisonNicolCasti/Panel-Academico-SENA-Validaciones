@@ -71,3 +71,14 @@ test("la calificación debe tener fecha igual o posterior a la de su matrícula"
   assert.throws(() => validateRecord("matriculas", { fechaMatricula: "2990-01-01" }, enrollment, db),
     (error) => error.status === 422 && Boolean(error.fields.fechaMatricula));
 });
+
+test("una calificación debe tener fecha igual o anterior a hoy", () => {
+  const db = demo();
+  const grade = db.calificaciones[0];
+  const today = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "America/Bogota" }).format();
+  const tomorrow = new Date(Date.parse(today + "T00:00:00Z") + 86_400_000).toISOString().slice(0, 10);
+  assert.equal(validateRecord("calificaciones", { fecha: today }, grade, db).fecha, today);
+  const rejectsDate = (error) => error.status === 422 && Boolean(error.fields.fecha);
+  assert.throws(() => validateRecord("calificaciones", { ...grade, fecha: tomorrow }, {}, db), rejectsDate);
+  assert.throws(() => validateRecord("calificaciones", { fecha: tomorrow }, grade, db), rejectsDate);
+});

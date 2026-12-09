@@ -243,7 +243,8 @@ async function startAcademicPanel() {
   dom.formFields.addEventListener("change", ({ target }) => {
     if (state.currentResource !== "calificaciones" || target.name !== "matriculaId") return;
     const control = dom.editorForm.elements.namedItem("fecha");
-    const { min, hint } = gradeDateRules(state.raw.matriculas || [], target.value);
+    const { min, max, hint } = gradeDateRules(state.raw.matriculas || [], target.value);
+    control.max = max;
     if (min) control.min = min;
     else control.removeAttribute("min");
     document.getElementById("hint_fecha").textContent = hint;
